@@ -97,9 +97,7 @@ func NewStdlibAdapter(logger Logger, options ...StdlibAdapterOption) io.Writer {
 }
 
 func (a StdlibAdapter) Write(p []byte) (int, error) {
-	p = a.handlePrefix(p)
-
-	result := a.subexps(p)
+	result := a.subexps(a.handlePrefix(p))
 	keyvals := []interface{}{}
 	var timestamp string
 	if date, ok := result["date"]; ok && date != "" {

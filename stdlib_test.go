@@ -2,7 +2,7 @@ package log
 
 import (
 	"bytes"
-	"fmt"
+	"io"
 	"log"
 	"regexp"
 	"testing"
@@ -323,7 +323,10 @@ func TestStdLibAdapter(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var buf bytes.Buffer
 			adapter := NewStdlibAdapter(NewLogfmtLogger(&buf), StdlibRegexp(tt.regexp), Prefix(tt.prefix, tt.joinPrefix))
-			fmt.Fprint(adapter, tt.input)
+			n, err := io.Copy(adapter, bytes.NewBufferString(tt.input))
+			if err != nil || n != int64(len(tt.input)) {
+				t.Errorf("copy = (%d, %v), want (%d, nil)", n, err, len(tt.input))
+			}
 
 			if want, have := tt.want+"\n", buf.String(); want != have {
 				t.Errorf("%q: want %q, have %q", tt.input, want, have)
